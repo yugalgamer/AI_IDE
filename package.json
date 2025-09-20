@@ -1,0 +1,35 @@
+{
+  "name": "vedx-ai-ide",
+  "version": "1.0.0",
+  "description": "Web-based AI IDE with cooperative multi-model architecture",
+  "main": "index.js",
+  "scripts": {
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && uvicorn main:app --reload --host 0.0.0.0 --port 8000",
+    "build:frontend": "cd frontend && npm run build",
+    "build": "npm run build:frontend",
+    "test": "npm run test:frontend && npm run test:backend",
+    "test:frontend": "cd frontend && npm test",
+    "test:backend": "cd backend && pytest",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down"
+  },
+  "keywords": [
+    "ai",
+    "ide",
+    "codespace",
+    "web-development",
+    "multi-model"
+  ],
+  "author": "Utkarsh",
+  "license": "MIT",
+  "workspaces": [
+    "frontend",
+    "admin"
+  ],
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "docker-compose": "^0.24.0"
+  }
+}

@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  # Frontend service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - vedx-network
+    restart: unless-stopped
+
+  # Backend service  
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://vedx:vedx_password@db:5432/vedx_db
+      - REDIS_URL=redis://redis:6379
+      - SECRET_KEY=vedx-ai-ide-super-secret-key-change-in-production
+    depends_on:
+      - db
+      - redis
+    networks:
+      - vedx-network
+    restart: unless-stopped
+    volumes:
+      - ./backend:/app
+      - codespace-data:/tmp/vedx-codespaces
+
+  # PostgreSQL database
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=vedx_db
+      - POSTGRES_USER=vedx
+      - POSTGRES_PASSWORD=vedx_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - vedx-network
+    restart: unless-stopped
+
+  # Redis for caching and task queue
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - vedx-network
+    restart: unless-stopped
+
+  # AI Models orchestrator (placeholder)
+  ai-coordinator:
+    build:
+      context: ./ai-models
+      dockerfile: Dockerfile
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=postgresql://vedx:vedx_password@db:5432/vedx_db
+    depends_on:
+      - redis
+      - db
+    networks:
+      - vedx-network
+    restart: unless-stopped
+
+  # Admin dashboard
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    ports:
+      - "3001:80"
+    depends_on:
+      - backend
+    networks:
+      - vedx-network
+    restart: unless-stopped
+
+networks:
+  vedx-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  codespace-data:
